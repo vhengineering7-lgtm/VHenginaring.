@@ -4,7 +4,7 @@
 
 const CNC_STORAGE_KEY = "vh_cnc_workshop_v2";
 const CNC_LANG_KEY = "vh_cnc_lang_v2";
-const CNC_THEME_KEY = "vh_cnc_theme_v2";
+const CNC_THEME_KEY = "vh_cnc_theme_v3";
 
 const DEFAULT_WORKSHOP_DATA = {
   settings: {
@@ -220,7 +220,7 @@ function setLang(lang) {
 }
 
 function getTheme() {
-  return localStorage.getItem(CNC_THEME_KEY) === "light" ? "light" : "dark";
+  return localStorage.getItem(CNC_THEME_KEY) === "dark" ? "dark" : "light";
 }
 
 function applyTheme(theme) {
