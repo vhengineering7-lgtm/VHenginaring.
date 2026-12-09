@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V.H ENGINEERING — Private Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <div class="brand">
+        <svg class="brand-mark" width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="3" y="3" width="34" height="34" rx="8" stroke="var(--accent)" stroke-width="2" fill="var(--bg-card)" />
+          <path d="M11 13L17.5 27L24 13" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M25.5 13V27M25.5 20H30M30 13V27" stroke="var(--secondary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">V.H ENGINEERING — PRIVATE ADMIN</span>
+          <span class="brand-sub">SHA-256 SECURED PORTAL</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-pill" id="langToggle" aria-label="Switch Language">සිං</button>
+        <button type="button" class="icon-pill" id="themeToggle" aria-label="Toggle Theme">☀️</button>
+        <a href="index.html" class="btn btn-ghost btn-sm">Open Storefront</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <div class="container">
+      <!-- Login Gate -->
+      <section id="authGate" class="auth-card">
+        <h1>Admin Sign In</h1>
+        <p class="auth-sub">
+          Private management portal for V.H ENGINEERING materials, CNC designs, shop products, and workshop details.
+        </p>
+
+        <div class="security-badges">
+          <span class="sec-pill">SHA-256 + SALT</span>
+          <span class="sec-pill">5-ATTEMPT LOCKOUT</span>
+          <span class="sec-pill">15M AUTO-LOCK</span>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="field">
+            <label for="adminPassInput">Admin Passcode</label>
+            <input type="password" id="adminPassInput" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-md" style="width:100%" id="loginSubmitBtn">
+            <span>Unlock Admin Portal</span>
+          </button>
+          <div id="loginMsg" class="alert-msg" role="status" aria-live="polite"></div>
+          <p class="pass-hint">
+            Enter your admin passcode to access controls. Rotate the default passcode under Security Settings after first login.
+          </p>
+        </form>
+      </section>
+
+      <!-- Authenticated Admin Dashboard -->
+      <section id="adminDashboard" style="display:none;">
+        <div class="admin-topbar">
+          <div>
+            <strong>V.H ENGINEERING Admin Session Active</strong>
+            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary);" id="sessionTimer">Auto-lock: 15:00</div>
+          </div>
+          <div class="admin-item-actions">
+            <a href="index.html" class="btn btn-ghost btn-sm">View Public Site</a>
+            <button type="button" class="btn btn-danger btn-sm" id="logoutBtn">Lock / Sign Out</button>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <!-- Workshop Settings -->
+          <div class="admin-panel">
+            <h2>Workshop Details</h2>
+            <form id="settingsForm">
+              <div class="form-2col">
+                <div class="field">
+                  <label for="setNameEn">Business Name (EN)</label>
+                  <input type="text" id="setNameEn" maxlength="60" required />
+                </div>
+                <div class="field">
+                  <label for="setNameSi">Business Name (සිංහල)</label>
+                  <input type="text" id="setNameSi" maxlength="60" required />
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="setPhone">Phone Number</label>
+                  <input type="text" id="setPhone" maxlength="25" required />
+                </div>
+                <div class="field">
+                  <label for="setWhatsapp">WhatsApp Number (9477...)</label>
+                  <input type="text" id="setWhatsapp" maxlength="20" required />
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="setLocEn">Address (EN)</label>
+                  <input type="text" id="setLocEn" maxlength="90" required />
+                </div>
+                <div class="field">
+                  <label for="setLocSi">Address (සිංහල)</label>
+                  <input type="text" id="setLocSi" maxlength="90" required />
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="setHoursEn">Open Hours (EN)</label>
+                  <input type="text" id="setHoursEn" maxlength="80" required />
+                </div>
+                <div class="field">
+                  <label for="setHoursSi">Open Hours (සිංහල)</label>
+                  <input type="text" id="setHoursSi" maxlength="80" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save Details</button>
+              <div id="settingsMsg" class="alert-msg"></div>
+            </form>
+          </div>
+
+          <!-- Security & Passcode Change -->
+          <div class="admin-panel">
+            <h2>Security &amp; Passcode</h2>
+            <form id="passChangeForm" autocomplete="off">
+              <div class="field">
+                <label for="currPass">Current Passcode</label>
+                <input type="password" id="currPass" required />
+              </div>
+              <div class="field">
+                <label for="newPass">New Passcode (Min 8 chars, Letter + Number/Symbol)</label>
+                <input type="password" id="newPass" required minlength="8" />
+              </div>
+              <div class="field">
+                <label for="confirmPass">Confirm New Passcode</label>
+                <input type="password" id="confirmPass" required minlength="8" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Update Passcode</button>
+              <div id="passMsg" class="alert-msg"></div>
+            </form>
+
+            <div style="margin-top:1.1rem; padding-top:0.9rem; border-top:1px solid var(--border);">
+              <strong style="font-size:0.85rem; display:block; margin-bottom:0.45rem;">Security Audit Log</strong>
+              <div id="auditLogList" class="mono" style="font-size:0.74rem; color:var(--text-secondary); max-height:110px; overflow:auto;"></div>
+            </div>
+          </div>
+
+          <!-- Materials Manager -->
+          <div class="admin-panel">
+            <h2>Materials Manager</h2>
+            <form id="addMaterialForm">
+              <div class="form-2col">
+                <div class="field">
+                  <label for="matTag">Tag (e.g. WOOD)</label>
+                  <input type="text" id="matTag" maxlength="24" required />
+                </div>
+                <div class="field">
+                  <label for="matThick">Thickness (e.g. 3mm – 25mm)</label>
+                  <input type="text" id="matThick" maxlength="24" required />
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="matTitleEn">Title (EN)</label>
+                  <input type="text" id="matTitleEn" maxlength="60" required />
+                </div>
+                <div class="field">
+                  <label for="matTitleSi">Title (සිංහල)</label>
+                  <input type="text" id="matTitleSi" maxlength="60" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="matDescEn">Description (EN)</label>
+                <input type="text" id="matDescEn" maxlength="160" required />
+              </div>
+              <div class="field">
+                <label for="matDescSi">Description (සිංහල)</label>
+                <input type="text" id="matDescSi" maxlength="160" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Material</button>
+            </form>
+            <div id="adminMaterialsList" class="admin-list"></div>
+          </div>
+
+          <!-- CNC Designs Manager -->
+          <div class="admin-panel">
+            <h2>CNC Designs Library</h2>
+            <form id="addDesignForm">
+              <div class="form-2col">
+                <div class="field">
+                  <label for="desCode">Design Code (e.g. VH-D05)</label>
+                  <input type="text" id="desCode" maxlength="16" required />
+                </div>
+                <div class="field">
+                  <label for="desCat">Category</label>
+                  <select id="desCat">
+                    <option value="door">Door Carving</option>
+                    <option value="jali">Jali &amp; Lattice</option>
+                    <option value="panel">3D Panels</option>
+                    <option value="signage">Signage</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="desCompat">Compatible Materials</label>
+                  <input type="text" id="desCompat" placeholder="Wood / MDF / Eco Board" maxlength="40" required />
+                </div>
+                <div class="field">
+                  <label for="desImg">Preview Image</label>
+                  <select id="desImg">
+                    <option value="assets/cnc-wood-door.jpg">Carved Teak Door Relief</option>
+                    <option value="assets/cnc-wood-router.jpg">CNC Wood Router Jali</option>
+                    <option value="assets/cnc-materials-sheet.jpg">Sheet Materials &amp; Panels</option>
+                    <option value="assets/cnc-acrylic-cladding.jpg">Acrylic &amp; Cladding</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="desTitleEn">Design Title (EN)</label>
+                  <input type="text" id="desTitleEn" maxlength="60" required />
+                </div>
+                <div class="field">
+                  <label for="desTitleSi">Design Title (සිංහල)</label>
+                  <input type="text" id="desTitleSi" maxlength="60" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="desDescEn">Description (EN)</label>
+                <input type="text" id="desDescEn" maxlength="140" required />
+              </div>
+              <div class="field">
+                <label for="desDescSi">Description (සිංහල)</label>
+                <input type="text" id="desDescSi" maxlength="140" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Design</button>
+            </form>
+            <div id="adminDesignsList" class="admin-list"></div>
+          </div>
+
+          <!-- Shop Products Manager -->
+          <div class="admin-panel full">
+            <h2>Shop Products Manager</h2>
+            <form id="addShopForm">
+              <div class="form-2col">
+                <div class="field">
+                  <label for="shopCat">Category</label>
+                  <select id="shopCat">
+                    <option value="wood">Wood Carving</option>
+                    <option value="sheet">Eco Board / MDF / Cladding</option>
+                    <option value="acrylic">Acrylic</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="shopImg">Product Photo</label>
+                  <select id="shopImg">
+                    <option value="assets/cnc-shop-items.jpg">CNC Shop Display</option>
+                    <option value="assets/cnc-wood-door.jpg">Carved Teak Door Panel</option>
+                    <option value="assets/cnc-wood-router.jpg">CNC Wood / MDF Lattice</option>
+                    <option value="assets/cnc-materials-sheet.jpg">Eco Board &amp; Cladding Panel</option>
+                    <option value="assets/cnc-acrylic-cladding.jpg">Acrylic Signage</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="shopTitleEn">Product Name (EN)</label>
+                  <input type="text" id="shopTitleEn" maxlength="70" required />
+                </div>
+                <div class="field">
+                  <label for="shopTitleSi">Product Name (සිංහල)</label>
+                  <input type="text" id="shopTitleSi" maxlength="70" required />
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="shopSpecEn">Specs (EN)</label>
+                  <input type="text" id="shopSpecEn" maxlength="80" required />
+                </div>
+                <div class="field">
+                  <label for="shopSpecSi">Specs (සිංහල)</label>
+                  <input type="text" id="shopSpecSi" maxlength="80" required />
+                </div>
+              </div>
+              <div class="field" style="max-width:260px;">
+                <label for="shopPrice">Price (LKR)</label>
+                <input type="number" id="shopPrice" min="100" step="50" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Shop Product</button>
+            </form>
+            <div id="adminShopList" class="admin-list"></div>
+          </div>
+
+          <!-- Reset -->
+          <div class="admin-panel full" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <strong>Factory Reset Workshop Data</strong>
+              <p style="font-size:0.82rem; color:var(--text-secondary);">Restore default V.H ENGINEERING info, materials, designs, and shop products.</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Reset Default Data</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

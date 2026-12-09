@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V.H ENGINEERING | CNC Wood Carving, Eco Board, Cladding, MDF &amp; Acrylic</title>
+  <meta
+    name="description"
+    content="V.H ENGINEERING — Precision CNC cutting and carving for Wood, Eco Board, Cladding, MDF Board, and Acrylic at 26 Narahenpita - Nawala Rd, Colombo 11222."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="app-shell">
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation (Zero Admin Link on Main Site) -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <button type="button" class="brand" data-slide-to="0" style="background:none; border:none; cursor:pointer; text-align:left;">
+        <svg class="brand-mark" width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="3" y="3" width="34" height="34" rx="8" stroke="var(--accent)" stroke-width="2" fill="var(--bg-card)" />
+          <path d="M11 13L17.5 27L24 13" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M25.5 13V27M25.5 20H30M30 13V27" stroke="var(--secondary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name" id="brandName">V.H ENGINEERING</span>
+          <span class="brand-sub" data-i18n="brandSub">CNC WOOD • ECO BOARD • CLADDING • MDF • ACRYLIC</span>
+        </div>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab-btn active" data-slide-to="0" data-i18n="navHome">Home</button>
+        <button type="button" class="nav-tab-btn" data-slide-to="1" data-i18n="navMaterials">Materials</button>
+        <button type="button" class="nav-tab-btn" data-slide-to="2" data-i18n="navDesigns">Designs</button>
+        <button type="button" class="nav-tab-btn" data-slide-to="3" data-i18n="navShop">Shop</button>
+        <button type="button" class="nav-tab-btn" data-slide-to="4" data-i18n="navContact">Contact</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-pill cart-pill" id="cartJumpBtn" data-slide-to="3" aria-label="Shop Order List">
+          <span>🛒</span>
+          <span id="cartCount">0</span>
+        </button>
+        <button type="button" class="icon-pill" id="langToggle" aria-label="Switch Language">සිං</button>
+        <button type="button" class="icon-pill" id="themeToggle" aria-label="Toggle Theme">☀️</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Zero-Scroll Side-by-Side Horizontal Viewport -->
+  <main class="viewport-stage">
+    <button type="button" class="slide-arrow prev" id="slidePrevBtn" aria-label="Previous Section">‹</button>
+    <button type="button" class="slide-arrow next" id="slideNextBtn" aria-label="Next Section">›</button>
+
+    <div class="slides-track" id="slidesTrack">
+      <!-- Slide 0: Full-Screen Rotating CNC Woodworking Showcase -->
+      <section class="slide-panel" id="hero" aria-label="Home">
+        <div class="hero-bg-rotator" id="heroBgRotator" aria-hidden="true">
+          <img src="assets/cnc-wood-router.jpg" alt="" class="hero-bg-slide active" />
+          <img src="assets/cnc-wood-door.jpg" alt="" class="hero-bg-slide" />
+          <img src="assets/cnc-materials-sheet.jpg" alt="" class="hero-bg-slide" />
+          <img src="assets/cnc-acrylic-cladding.jpg" alt="" class="hero-bg-slide" />
+          <img src="assets/cnc-shop-items.jpg" alt="" class="hero-bg-slide" />
+        </div>
+        <div class="hero-bg-scrim" aria-hidden="true"></div>
+
+        <div class="container hero-split">
+          <div class="hero-copy">
+            <span class="eyebrow-tag">
+              <span class="tag-dot"></span>
+              <span data-i18n="heroBadge">Wood • Eco Board • Cladding • MDF • Acrylic</span>
+            </span>
+            <h1 class="hero-title" data-i18n="heroTitle">
+              Precision <span class="text-gradient">CNC Wood Carving &amp; Sheet Cutting</span>
+            </h1>
+            <p class="hero-subtitle" data-i18n="heroDesc">
+              V.H ENGINEERING delivers clean 2D/3D wood carving, Eco Board jali partitions, ACP cladding V-grooving, MDF panels, and custom acrylic signage in Colombo.
+            </p>
+
+            <div class="hero-cta-group">
+              <a href="#" id="heroWaBtn" class="btn btn-primary btn-md" target="_blank" rel="noopener">
+                <span data-i18n="btnWhatsapp">Order via WhatsApp</span>
+              </a>
+              <button type="button" class="btn btn-secondary btn-md" data-slide-to="2">
+                <span data-i18n="btnBrowseDesigns">Explore CNC Designs</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-md" data-slide-to="3">
+                <span data-i18n="btnVisitShop">Visit Shop</span>
+              </button>
+            </div>
+
+            <div class="hero-mini-stats">
+              <div class="mini-stat">
+                <strong>4 × 8 ft</strong>
+                <span data-i18n="statBed">CNC Router Bed</span>
+              </div>
+              <div class="mini-stat">
+                <strong>±0.1 mm</strong>
+                <span data-i18n="statAcc">Cutting Accuracy</span>
+              </div>
+              <div class="mini-stat">
+                <strong>077 329 2403</strong>
+                <span data-i18n="statCall">Direct Workshop Line</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="hero-rotator-hud" aria-label="Active Showcase Photo Selector">
+            <div class="rotator-hud-top">
+              <span class="pulse-dot"></span>
+              <span class="rotator-hud-label" id="heroImgLabel">LIVE CNC WOODWORKING • 3D JALI</span>
+            </div>
+            <div class="rotator-thumbs" id="heroThumbStrip">
+              <button type="button" class="rotator-thumb active" data-bg-idx="0" data-label="LIVE CNC WOODWORKING • 3D JALI" aria-label="CNC Wood Routing">
+                <img src="assets/cnc-wood-router.jpg" alt="CNC wood router carving" />
+              </button>
+              <button type="button" class="rotator-thumb" data-bg-idx="1" data-label="TEAK DOOR 3D FLORAL RELIEF" aria-label="Teak Door Carving">
+                <img src="assets/cnc-wood-door.jpg" alt="Carved teak wood door" />
+              </button>
+              <button type="button" class="rotator-thumb" data-bg-idx="2" data-label="5 MATERIAL SAMPLES • SHEET CNC" aria-label="5 Material Samples">
+                <img src="assets/cnc-materials-sheet.jpg" alt="5 CNC material samples" />
+              </button>
+              <button type="button" class="rotator-thumb" data-bg-idx="3" data-label="ACRYLIC LETTERS & ACP CLADDING" aria-label="Acrylic and Cladding">
+                <img src="assets/cnc-acrylic-cladding.jpg" alt="Acrylic and cladding routing" />
+              </button>
+              <button type="button" class="rotator-thumb" data-bg-idx="4" data-label="FINISHED CNC WORKSHOP DISPLAY" aria-label="CNC Shop Display">
+                <img src="assets/cnc-shop-items.jpg" alt="CNC shop finished products" />
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Slide 1: Materials -->
+      <section class="slide-panel" id="materials" aria-label="Materials">
+        <div class="container">
+          <div class="side-head">
+            <div>
+              <span class="section-eyebrow" data-i18n="matEyebrow">01 / MATERIALS WE MACHINE</span>
+              <h2 class="section-title" data-i18n="matTitle">Wood, Eco Board, Cladding, MDF &amp; Acrylic</h2>
+            </div>
+            <p class="section-desc" data-i18n="matDesc">
+              Clean, chip-free CNC routing tailored for interior architecture, furniture makers, sign shops, and builders.
+            </p>
+          </div>
+          <div class="materials-side-grid" id="materialsGrid"></div>
+        </div>
+      </section>
+
+      <!-- Slide 2: Designs Tab -->
+      <section class="slide-panel" id="designs" aria-label="Designs">
+        <div class="container">
+          <div class="side-head">
+            <div>
+              <span class="section-eyebrow" data-i18n="desEyebrow">02 / CNC DESIGNS LIBRARY</span>
+              <h2 class="section-title" data-i18n="desTitle">Ready-to-Cut Wood, Jali &amp; Panel Designs</h2>
+            </div>
+            <div class="filter-group" id="designFilters">
+              <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">All Designs</button>
+              <button type="button" class="filter-btn" data-filter="door" data-i18n="filterDoor">Door Carving</button>
+              <button type="button" class="filter-btn" data-filter="jali" data-i18n="filterJali">Jali &amp; Lattice</button>
+              <button type="button" class="filter-btn" data-filter="panel" data-i18n="filterPanel">3D Panels</button>
+              <button type="button" class="filter-btn" data-filter="signage" data-i18n="filterSign">Signage</button>
+            </div>
+          </div>
+          <div class="designs-side-grid" id="designsGrid"></div>
+        </div>
+      </section>
+
+      <!-- Slide 3: Shop Tab -->
+      <section class="slide-panel" id="shop" aria-label="Shop">
+        <div class="container">
+          <div class="side-head">
+            <div>
+              <span class="section-eyebrow" data-i18n="shopEyebrow">03 / CNC WORKSHOP STORE</span>
+              <h2 class="section-title" data-i18n="shopTitle">Shop Ready &amp; Custom-Cut Products</h2>
+            </div>
+            <div class="filter-group" id="shopFilters">
+              <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterShopAll">All Items</button>
+              <button type="button" class="filter-btn" data-filter="wood" data-i18n="filterShopWood">Wood Carving</button>
+              <button type="button" class="filter-btn" data-filter="sheet" data-i18n="filterShopSheet">Eco / MDF / Cladding</button>
+              <button type="button" class="filter-btn" data-filter="acrylic" data-i18n="filterShopAcrylic">Acrylic</button>
+            </div>
+          </div>
+          <div class="shop-grid" id="shopGrid"></div>
+
+          <div class="shop-cart-bar" id="shopCartBar">
+            <div>
+              <strong id="cartSummaryText">0 items selected</strong>
+              <div class="mono" style="font-size:0.78rem; color:var(--text-secondary);" id="cartTotalText">Estimated Total: LKR 0</div>
+            </div>
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" id="clearCartBtn" data-i18n="clearCart">Clear</button>
+              <a href="#" id="checkoutWaBtn" class="btn btn-primary btn-sm" target="_blank" rel="noopener">
+                <span data-i18n="checkoutWa">Send Order via WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: Contact -->
+      <section class="slide-panel" id="contact" aria-label="Contact">
+        <div class="container">
+          <div class="contact-side-grid">
+            <div class="contact-card">
+              <span class="section-eyebrow" data-i18n="contactEyebrow">04 / VISIT OR CALL US</span>
+              <h2 class="section-title" data-i18n="contactTitle">V.H ENGINEERING Workshop</h2>
+              <p class="contact-sub" data-i18n="contactDesc">
+                Send your measurements, sketch, or photo on WhatsApp. Fast turnaround on Wood, Eco Board, Cladding, MDF Board, and Acrylic cutting.
+              </p>
+              <div class="contact-details">
+                <div class="cd-row">
+                  <span data-i18n="lblLocation">Address</span>
+                  <strong id="shopLocation">26 Narahenpita - Nawala Rd, Colombo 11222</strong>
+                </div>
+                <div class="cd-row">
+                  <span data-i18n="lblHours">Open Hours</span>
+                  <strong id="shopHours">Mon – Sat: 8:30 AM – 6:30 PM</strong>
+                </div>
+                <div class="cd-row">
+                  <span data-i18n="lblPhone">Phone / WhatsApp</span>
+                  <strong id="shopPhone">077 329 2403</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-action-card">
+              <div>
+                <h3 data-i18n="quickTitle">Custom CNC Services</h3>
+                <ul class="service-bullets">
+                  <li data-i18n="b1">2D / 3D Solid Wood Door &amp; Relief Carving</li>
+                  <li data-i18n="b2">Eco Board &amp; MDF Jali Partitions and Ceiling Lattice</li>
+                  <li data-i18n="b3">ACP Cladding V-Grooving &amp; Facade Panels</li>
+                  <li data-i18n="b4">Acrylic 3D Sign Letters, Light Boxes &amp; Display Stands</li>
+                </ul>
+              </div>
+              <div class="action-buttons-stack">
+                <a href="#" id="contactWaBtn" class="btn btn-primary btn-md" target="_blank" rel="noopener">
+                  <span data-i18n="btnWhatsapp">Order via WhatsApp</span>
+                </a>
+                <a href="#" id="contactCallBtn" class="btn btn-ghost btn-md">
+                  <span data-i18n="btnCall">Call 077 329 2403</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Dedicated Bottom Stage Bar (Never overlaps content) -->
+  <footer class="stage-bar">
+    <div class="stage-dots" id="stageDots" aria-label="Section Progress">
+      <button type="button" class="stage-dot active" data-slide-to="0" aria-label="Home"></button>
+      <button type="button" class="stage-dot" data-slide-to="1" aria-label="Materials"></button>
+      <button type="button" class="stage-dot" data-slide-to="2" aria-label="Designs"></button>
+      <button type="button" class="stage-dot" data-slide-to="3" aria-label="Shop"></button>
+      <button type="button" class="stage-dot" data-slide-to="4" aria-label="Contact"></button>
+    </div>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
