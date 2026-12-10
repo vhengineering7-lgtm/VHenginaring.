@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -43,7 +43,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="icon-pill cart-pill" id="cartJumpBtn" data-slide-to="3" aria-label="Shop Order List">
+        <button type="button" class="icon-pill cart-pill" id="cartJumpBtn" aria-label="Open Cart, Quotation and Invoice">
           <span>🛒</span>
           <span id="cartCount">0</span>
         </button>
@@ -193,20 +193,23 @@
               <button type="button" class="filter-btn" data-filter="acrylic" data-i18n="filterShopAcrylic">Acrylic</button>
             </div>
           </div>
-          <div class="shop-grid" id="shopGrid"></div>
 
           <div class="shop-cart-bar" id="shopCartBar">
             <div>
               <strong id="cartSummaryText">0 items selected</strong>
               <div class="mono" style="font-size:0.78rem; color:var(--text-secondary);" id="cartTotalText">Estimated Total: LKR 0</div>
             </div>
-            <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
               <button type="button" class="btn btn-ghost btn-sm" id="clearCartBtn" data-i18n="clearCart">Clear</button>
-              <a href="#" id="checkoutWaBtn" class="btn btn-primary btn-sm" target="_blank" rel="noopener">
-                <span data-i18n="checkoutWa">Send Order via WhatsApp</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="openQuoteBtn" data-i18n="btnGetQuote">Get Quotation</button>
+              <button type="button" class="btn btn-primary btn-sm" id="openInvoiceBtn" data-i18n="btnGetInvoice">Get Invoice</button>
+              <a href="#" id="checkoutWaBtn" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">
+                <span data-i18n="checkoutWa">WhatsApp</span>
               </a>
             </div>
           </div>
+
+          <div class="shop-grid" id="shopGrid"></div>
         </div>
       </section>
 
@@ -271,6 +274,143 @@
       <button type="button" class="stage-dot" data-slide-to="4" aria-label="Contact"></button>
     </div>
   </footer>
+
+  <!-- Interactive Cart, Quotation & Invoice Modal -->
+  <div class="cart-modal-backdrop" id="cartModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="cart-modal-panel">
+      <div class="cart-modal-header no-print">
+        <div>
+          <span class="section-eyebrow" style="margin-bottom:0;" id="cartModalEyebrow">V.H ENGINEERING • ORDER CART</span>
+          <h2 id="cartModalTitle" data-i18n="cartTitle">Cart, Quotation &amp; Invoice</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCartModal" aria-label="Close Cart Modal">×</button>
+      </div>
+
+      <!-- View 1: Cart Items & Customer Form -->
+      <div id="cartBuilderView">
+        <div class="cart-items-list" id="cartItemsList"></div>
+
+        <!-- Add Custom CNC Job Row -->
+        <div class="custom-item-box">
+          <span class="custom-box-title" data-i18n="addCustomTitle">+ Add Custom CNC Work / Item</span>
+          <div class="custom-item-row">
+            <input type="text" id="customItemName" placeholder="e.g. Custom MDF Jali 4x8 ft" maxlength="80" />
+            <input type="number" id="customItemQty" min="1" value="1" aria-label="Custom Quantity" />
+            <input type="number" id="customItemPrice" min="0" step="50" placeholder="Unit Price (LKR)" />
+            <button type="button" class="btn btn-secondary btn-sm" id="addCustomItemBtn" data-i18n="addCustomBtn">Add</button>
+          </div>
+        </div>
+
+        <!-- Customer Details & Discount -->
+        <div class="cart-customer-grid">
+          <div class="field">
+            <label for="custName" data-i18n="custNameLbl">Customer / Company Name</label>
+            <input type="text" id="custName" placeholder="e.g. Kasun Perera" maxlength="70" />
+          </div>
+          <div class="field">
+            <label for="custPhone" data-i18n="custPhoneLbl">Customer Phone / WhatsApp</label>
+            <input type="text" id="custPhone" placeholder="e.g. 077 123 4567" maxlength="25" />
+          </div>
+          <div class="field">
+            <label for="custAddress" data-i18n="custAddrLbl">Address / Project Note</label>
+            <input type="text" id="custAddress" placeholder="e.g. Nawala, Colombo" maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="custDiscount" data-i18n="custDiscLbl">Discount (LKR)</label>
+            <input type="number" id="custDiscount" min="0" step="50" value="0" />
+          </div>
+        </div>
+
+        <div class="cart-footer-bar">
+          <div class="cart-totals-summary">
+            <span data-i18n="grandTotalLbl">Grand Total:</span>
+            <strong id="modalGrandTotal">LKR 0</strong>
+          </div>
+          <div class="cart-doc-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="genQuotationBtn" data-i18n="btnGetQuote">Generate Quotation</button>
+            <button type="button" class="btn btn-primary btn-sm" id="genInvoiceBtn" data-i18n="btnGetInvoice">Generate Invoice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 2: Printable Quotation / Invoice Sheet -->
+      <div id="docPreviewView" style="display:none;">
+        <div class="doc-toolbar no-print">
+          <button type="button" class="btn btn-ghost btn-sm" id="backToCartBtn" data-i18n="backToCart">← Edit Cart</button>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm" id="copyDocBtn" data-i18n="copyDoc">Copy Text</button>
+            <a href="#" class="btn btn-secondary btn-sm" id="waDocBtn" target="_blank" rel="noopener" data-i18n="sendDocWa">Send via WhatsApp</a>
+            <button type="button" class="btn btn-primary btn-sm" id="printDocBtn" data-i18n="printDoc">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="doc-status-msg no-print" id="docCopyStatus"></div>
+
+        <!-- Crisp White Printable A4 Document Sheet -->
+        <article class="doc-sheet" id="printableDocSheet">
+          <div class="doc-sheet-head">
+            <div>
+              <h3 class="doc-company" id="docCompanyName">V.H ENGINEERING</h3>
+              <p class="doc-company-meta" id="docCompanyAddr">26 Narahenpita - Nawala Rd, Colombo 11222</p>
+              <p class="doc-company-meta" id="docCompanyPhone">Tel / WhatsApp: 077 329 2403</p>
+              <p class="doc-company-meta">CNC Wood Carving • Eco Board • Cladding • MDF • Acrylic</p>
+            </div>
+            <div class="doc-badge-block">
+              <span class="doc-type-badge" id="docTypeBadge">QUOTATION</span>
+              <div class="doc-meta-line"><span>No:</span> <strong id="docNumber">QTN-001</strong></div>
+              <div class="doc-meta-line"><span>Date:</span> <strong id="docDate">2026-12-10</strong></div>
+              <div class="doc-meta-line" id="docExtraMetaRow"><span id="docExtraLabel">Valid For:</span> <strong id="docExtraVal">14 Days</strong></div>
+            </div>
+          </div>
+
+          <div class="doc-bill-to">
+            <div>
+              <span class="doc-bill-label" id="docBillLabel">QUOTATION FOR:</span>
+              <strong id="docCustName">Walk-in Customer</strong>
+              <div id="docCustPhone"></div>
+              <div id="docCustAddr"></div>
+            </div>
+          </div>
+
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Description / Specs</th>
+                <th class="num">Qty</th>
+                <th class="num">Unit Price (LKR)</th>
+                <th class="num">Amount (LKR)</th>
+              </tr>
+            </thead>
+            <tbody id="docTableBody"></tbody>
+          </table>
+
+          <div class="doc-totals-wrap">
+            <div class="doc-notes" id="docTermsBlock">
+              <strong>Terms &amp; Notes:</strong>
+              <p id="docTermsText">50% advance required to start CNC machining. Balance upon completion/delivery.</p>
+            </div>
+            <div class="doc-totals-box">
+              <div><span>Subtotal</span><strong id="docSubtotal">LKR 0</strong></div>
+              <div><span>Discount</span><strong id="docDiscountVal">LKR 0</strong></div>
+              <div class="doc-grand-row"><span>Grand Total</span><strong id="docGrandTotal">LKR 0</strong></div>
+            </div>
+          </div>
+
+          <div class="doc-signatures">
+            <div>
+              <div class="sig-line"></div>
+              <span>Customer Acceptance</span>
+            </div>
+            <div>
+              <div class="sig-line"></div>
+              <span>Authorized Signature — V.H ENGINEERING</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
 
   <script src="store.js"></script>
   <script src="script.js"></script>
