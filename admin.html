@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -81,6 +81,58 @@
         </div>
 
         <div class="admin-grid">
+          <!-- Quick Photo Uploader (Right at the top for 1-click photo adding) -->
+          <div class="admin-panel">
+            <h2>📷 Quick Add Photo to Website</h2>
+            <form id="quickPhotoForm">
+              <div class="photo-upload-row">
+                <label class="btn btn-primary btn-sm" for="quickPhotoFile">Choose Photo From PC / Phone</label>
+                <input type="file" id="quickPhotoFile" accept="image/*" hidden />
+                <img id="quickPhotoPreview" class="admin-upload-preview" src="assets/cnc-wood-router.jpg" alt="Quick photo preview" />
+                <span class="mono" style="font-size:0.74rem; color:var(--text-secondary);" id="quickPhotoStatus">Select any JPG / PNG photo</span>
+              </div>
+              <div class="form-2col">
+                <div class="field">
+                  <label for="quickPhotoTarget">Where to Show Photo</label>
+                  <select id="quickPhotoTarget">
+                    <option value="hero">Home Rotating Full-Screen Banner</option>
+                    <option value="design">Designs Library</option>
+                    <option value="shop">Shop Storefront (For Sale)</option>
+                  </select>
+                </div>
+                <div class="field" id="quickPriceField" style="display:none;">
+                  <label for="quickPhotoPrice">Shop Price (LKR)</label>
+                  <input type="number" id="quickPhotoPrice" min="100" step="50" value="15000" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="quickPhotoTitle">Photo Title / Caption</label>
+                <input type="text" id="quickPhotoTitle" placeholder="e.g. Custom Teak Door Carving" maxlength="70" required />
+              </div>
+              <input type="hidden" id="quickPhotoData" value="assets/cnc-wood-router.jpg" />
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Photo Now</button>
+              <div id="quickPhotoMsg" class="alert-msg"></div>
+            </form>
+          </div>
+
+          <!-- Live GitHub Sync Publisher -->
+          <div class="admin-panel">
+            <h2>🚀 Publish Live to All Customers</h2>
+            <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.85rem;">
+              Local edits preview immediately on this browser. To make your new photos visible to <strong>every customer</strong> on GitHub Pages, connect a GitHub Token once and click Publish Live.
+            </p>
+            <div class="field">
+              <label for="ghPublishToken">GitHub Token (Fine-grained: Contents Read/Write on VHenginaring.)</label>
+              <input type="password" id="ghPublishToken" placeholder="github_pat_... (stored locally on this device)" autocomplete="off" />
+            </div>
+            <div class="admin-item-actions" style="flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="publishLiveBtn">🚀 Publish Live to Website</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="downloadDataJsonBtn">Download data.json</button>
+              <button type="button" class="btn btn-danger btn-sm" id="clearTokenBtn">Clear Token</button>
+            </div>
+            <div id="publishMsg" class="alert-msg"></div>
+          </div>
+
           <!-- Workshop Settings -->
           <div class="admin-panel">
             <h2>Workshop Details</h2>
@@ -353,7 +405,7 @@
     </div>
   </main>
 
-  <script src="store.js"></script>
-  <script src="admin.js"></script>
+  <script src="store.js?v=5"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

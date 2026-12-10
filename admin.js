@@ -26,6 +26,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initLockoutDisplay();
   bindAuthHandlers();
   checkExistingSession();
+  loadLiveWorkshopData(() => {
+    if (isAuthenticated()) {
+      populateSettingsForm();
+      renderDashboardLists();
+    }
+  });
 });
 
 function initAdminLang() {
@@ -454,6 +460,155 @@ function bindDashboardForms() {
   bindPhotoPicker("desFileUpload", "desImg", "desPreviewImg", "desUploadStatus");
   bindPhotoPicker("heroFileUpload", "heroPhotoUrl", "heroPreviewImg", "heroUploadStatus");
   bindPhotoPicker("shopFileUpload", "shopImg", "shopPreviewImg", "shopUploadStatus");
+  bindPhotoPicker("quickPhotoFile", "quickPhotoData", "quickPhotoPreview", "quickPhotoStatus");
+
+  const quickTargetEl = document.getElementById("quickPhotoTarget");
+  const quickPriceField = document.getElementById("quickPriceField");
+  quickTargetEl?.addEventListener("change", () => {
+    if (quickPriceField) quickPriceField.style.display = quickTargetEl.value === "shop" ? "flex" : "none";
+  });
+
+  document.getElementById("quickPhotoForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const target = quickTargetEl?.value || "hero";
+    const title = document.getElementById("quickPhotoTitle").value.trim();
+    const imgSrc = sanitizeImgSrc(document.getElementById("quickPhotoData").value) || "assets/cnc-wood-router.jpg";
+    const price = Number(document.getElementById("quickPhotoPrice")?.value || 15000);
+    const data = getWorkshopData();
+
+    if (target === "hero") {
+      data.heroSlides.push({ id: "hero_" + Date.now(), img: imgSrc, label: title.toUpperCase(), visible: true });
+    } else if (target === "design") {
+      const code = `VH-D${String(data.designs.length + 1).padStart(2, "0")}`;
+      data.designs.push({
+        id: "des_" + Date.now(),
+        code,
+        cat: "door",
+        compat: "Wood / MDF / Eco Board",
+        img: imgSrc,
+        titleEn: title,
+        titleSi: title,
+        descEn: "Custom CNC design pattern by V.H ENGINEERING.",
+        descSi: "V.H ENGINEERING වෙතින් CNC මෝස්තරය.",
+        visible: true,
+      });
+    } else {
+      data.shop.push({
+        id: "shop_" + Date.now(),
+        cat: "wood",
+        img: imgSrc,
+        titleEn: title,
+        titleSi: title,
+        specEn: "Custom CNC Work • Ready to Order",
+        specSi: "CNC නිෂ්පාදනය • ඇණවුම් කළ හැක",
+        priceLkr: price,
+        visible: true,
+      });
+    }
+
+    saveWorkshopData(data);
+    e.target.reset();
+    document.getElementById("quickPhotoData").value = "assets/cnc-wood-router.jpg";
+    document.getElementById("quickPhotoPreview").src = "assets/cnc-wood-router.jpg";
+    document.getElementById("quickPhotoStatus").textContent = "Select any JPG / PNG photo";
+    if (quickPriceField) quickPriceField.style.display = "none";
+    const msg = document.getElementById("quickPhotoMsg");
+    if (msg) {
+      msg.className = "alert-msg ok";
+      msg.textContent = `✓ Added "${title}"! Preview on site or click Publish Live.`;
+    }
+    logSecurityEvent(`Quick-added photo to ${target}: ${title}`);
+    renderDashboardLists();
+  });
+
+  const GH_TOKEN_KEY = "vh_cnc_gh_token_v1";
+  const tokenInput = document.getElementById("ghPublishToken");
+  if (tokenInput) tokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || "";
+
+  document.getElementById("clearTokenBtn")?.addEventListener("click", () => {
+    localStorage.removeItem(GH_TOKEN_KEY);
+    if (tokenInput) tokenInput.value = "";
+    const msg = document.getElementById("publishMsg");
+    if (msg) {
+      msg.className = "alert-msg";
+      msg.textContent = "Saved token cleared from this browser.";
+    }
+  });
+
+  document.getElementById("downloadDataJsonBtn")?.addEventListener("click", () => {
+    const json = JSON.stringify(getWorkshopData(), null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("publishLiveBtn")?.addEventListener("click", async () => {
+    const msg = document.getElementById("publishMsg");
+    const token = (tokenInput?.value || "").trim();
+    if (!token) {
+      if (msg) {
+        msg.className = "alert-msg error";
+        msg.textContent = "Paste your GitHub token first (or use Download data.json).";
+      }
+      tokenInput?.focus();
+      return;
+    }
+    localStorage.setItem(GH_TOKEN_KEY, token);
+    if (msg) {
+      msg.className = "alert-msg";
+      msg.textContent = "Publishing data.json to GitHub Pages...";
+    }
+
+    try {
+      const apiUrl = "https://api.github.com/repos/vhengineering7-lgtm/VHenginaring./contents/data.json";
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+      };
+      let sha = undefined;
+      const getRes = await fetch(`${apiUrl}?ref=main`, { headers });
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+      const jsonText = JSON.stringify(getWorkshopData(), null, 2);
+      const utf8Bytes = new TextEncoder().encode(jsonText);
+      let bin = "";
+      utf8Bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      const contentB64 = btoa(bin);
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "Publish workshop photos and catalog updates from Admin",
+          content: contentB64,
+          branch: "main",
+          ...(sha ? { sha } : {}),
+        }),
+      });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${putRes.status}`);
+      }
+      markWorkshopDraft(false);
+      logSecurityEvent("Published live data.json to GitHub Pages");
+      renderAuditLog();
+      if (msg) {
+        msg.className = "alert-msg ok";
+        msg.textContent = "✓ Published live! All customers will see updates within ~30–60s.";
+      }
+    } catch (err) {
+      if (msg) {
+        msg.className = "alert-msg error";
+        msg.textContent = `Publish failed: ${err.message}`;
+      }
+    }
+  });
 
   document.getElementById("exportDataBtn")?.addEventListener("click", () => {
     const json = JSON.stringify(getWorkshopData(), null, 2);
@@ -493,7 +648,8 @@ function bindDashboardForms() {
   });
 
   document.getElementById("resetDataBtn")?.addEventListener("click", () => {
-    saveWorkshopData(structuredClone(DEFAULT_WORKSHOP_DATA));
+    saveWorkshopData(structuredClone(DEFAULT_WORKSHOP_DATA), false);
+    markWorkshopDraft(false);
     logSecurityEvent("Factory reset workshop data");
     populateSettingsForm();
     renderDashboardLists();

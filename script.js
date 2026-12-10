@@ -158,6 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initCartBar();
   initCartModal();
   renderSite();
+  loadLiveWorkshopData(() => renderSite());
 });
 
 function goToSlide(index) {

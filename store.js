@@ -213,8 +213,42 @@ function getWorkshopData() {
   }
 }
 
-function saveWorkshopData(data) {
+const CNC_DRAFT_KEY = "vh_cnc_has_draft_v2";
+
+function markWorkshopDraft(isDraft) {
+  if (isDraft) localStorage.setItem(CNC_DRAFT_KEY, "1");
+  else localStorage.removeItem(CNC_DRAFT_KEY);
+}
+
+function hasWorkshopDraft() {
+  return localStorage.getItem(CNC_DRAFT_KEY) === "1";
+}
+
+function saveWorkshopData(data, isDraft = true) {
   localStorage.setItem(CNC_STORAGE_KEY, JSON.stringify(data));
+  if (isDraft) markWorkshopDraft(true);
+}
+
+async function loadLiveWorkshopData(onLoaded) {
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  if (hasWorkshopDraft()) return;
+  try {
+    const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const parsed = await res.json();
+    if (!parsed || typeof parsed !== "object") return;
+    const normalized = {
+      settings: { ...DEFAULT_WORKSHOP_DATA.settings, ...(parsed.settings || {}) },
+      materials: Array.isArray(parsed.materials) ? parsed.materials : structuredClone(DEFAULT_WORKSHOP_DATA.materials),
+      designs: Array.isArray(parsed.designs) ? parsed.designs : structuredClone(DEFAULT_WORKSHOP_DATA.designs),
+      shop: Array.isArray(parsed.shop) ? parsed.shop : structuredClone(DEFAULT_WORKSHOP_DATA.shop),
+      heroSlides: Array.isArray(parsed.heroSlides) ? parsed.heroSlides : structuredClone(DEFAULT_WORKSHOP_DATA.heroSlides),
+    };
+    localStorage.setItem(CNC_STORAGE_KEY, JSON.stringify(normalized));
+    if (typeof onLoaded === "function") onLoaded(normalized);
+  } catch {
+    // Offline or local file fallback
+  }
 }
 
 function getLang() {
