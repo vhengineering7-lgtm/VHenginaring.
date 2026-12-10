@@ -240,14 +240,47 @@ function initHorizontalWorkspace() {
   goToSlide(0);
 }
 
-function initHeroShowcaseThumbs() {
-  const slides = document.querySelectorAll("#heroBgRotator .hero-bg-slide");
-  const buttons = document.querySelectorAll("#heroThumbStrip .rotator-thumb");
-  const labelEl = document.getElementById("heroImgLabel");
-  if (!slides.length || !buttons.length) return;
+let heroRotateTimer = null;
 
+function initHeroShowcaseThumbs() {
+  renderHeroSlides(getWorkshopData());
+}
+
+function renderHeroSlides(data) {
+  const rotator = document.getElementById("heroBgRotator");
+  const strip = document.getElementById("heroThumbStrip");
+  const labelEl = document.getElementById("heroImgLabel");
+  if (!rotator || !strip) return;
+
+  const list = (data.heroSlides || []).filter((s) => s.visible !== false);
+  const slidesData = list.length ? list : DEFAULT_WORKSHOP_DATA.heroSlides;
+
+  rotator.innerHTML = "";
+  strip.innerHTML = "";
+
+  slidesData.forEach((item, i) => {
+    const bgImg = document.createElement("img");
+    bgImg.src = item.img;
+    bgImg.alt = "";
+    bgImg.className = i === 0 ? "hero-bg-slide active" : "hero-bg-slide";
+    rotator.appendChild(bgImg);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = i === 0 ? "rotator-thumb active" : "rotator-thumb";
+    btn.dataset.bgIdx = String(i);
+    btn.dataset.label = item.label;
+    btn.setAttribute("aria-label", item.label);
+    const thumbImg = document.createElement("img");
+    thumbImg.src = item.img;
+    thumbImg.alt = item.label;
+    btn.appendChild(thumbImg);
+    strip.appendChild(btn);
+  });
+
+  const slides = rotator.querySelectorAll(".hero-bg-slide");
+  const buttons = strip.querySelectorAll(".rotator-thumb");
   let activeIdx = 0;
-  let rotateTimer = null;
 
   function showBgSlide(idx) {
     activeIdx = ((idx % slides.length) + slides.length) % slides.length;
@@ -260,16 +293,15 @@ function initHeroShowcaseThumbs() {
   }
 
   function startAutoRotate() {
-    clearInterval(rotateTimer);
-    rotateTimer = setInterval(() => {
+    clearInterval(heroRotateTimer);
+    heroRotateTimer = setInterval(() => {
       showBgSlide(activeIdx + 1);
     }, 4000);
   }
 
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.bgIdx || "0");
-      showBgSlide(idx);
+      showBgSlide(Number(btn.dataset.bgIdx || "0"));
       startAutoRotate();
     });
   });
@@ -362,6 +394,7 @@ function renderSite() {
     if (span) span.textContent = lang === "si" ? `අමතන්න ${s.phone}` : `Call ${s.phone}`;
   }
 
+  renderHeroSlides(data);
   renderMaterials(data);
   renderDesigns(data);
   renderShop(data);

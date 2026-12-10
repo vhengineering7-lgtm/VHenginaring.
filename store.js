@@ -187,6 +187,13 @@ const DEFAULT_WORKSHOP_DATA = {
       visible: true,
     },
   ],
+  heroSlides: [
+    { id: "h1", img: "assets/cnc-wood-router.jpg", label: "LIVE CNC WOODWORKING • 3D JALI", visible: true },
+    { id: "h2", img: "assets/cnc-wood-door.jpg", label: "TEAK DOOR 3D FLORAL RELIEF", visible: true },
+    { id: "h3", img: "assets/cnc-materials-sheet.jpg", label: "5 MATERIAL SAMPLES • SHEET CNC", visible: true },
+    { id: "h4", img: "assets/cnc-acrylic-cladding.jpg", label: "ACRYLIC LETTERS & ACP CLADDING", visible: true },
+    { id: "h5", img: "assets/cnc-shop-items.jpg", label: "FINISHED CNC WORKSHOP DISPLAY", visible: true },
+  ],
 };
 
 function getWorkshopData() {
@@ -199,6 +206,7 @@ function getWorkshopData() {
       materials: Array.isArray(parsed.materials) ? parsed.materials : structuredClone(DEFAULT_WORKSHOP_DATA.materials),
       designs: Array.isArray(parsed.designs) ? parsed.designs : structuredClone(DEFAULT_WORKSHOP_DATA.designs),
       shop: Array.isArray(parsed.shop) ? parsed.shop : structuredClone(DEFAULT_WORKSHOP_DATA.shop),
+      heroSlides: Array.isArray(parsed.heroSlides) ? parsed.heroSlides : structuredClone(DEFAULT_WORKSHOP_DATA.heroSlides),
     };
   } catch {
     return structuredClone(DEFAULT_WORKSHOP_DATA);

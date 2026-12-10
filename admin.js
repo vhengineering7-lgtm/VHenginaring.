@@ -384,13 +384,14 @@ function bindDashboardForms() {
 
   document.getElementById("addDesignForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
+    const imgSrc = sanitizeImgSrc(document.getElementById("desImg").value) || "assets/cnc-wood-door.jpg";
     const data = getWorkshopData();
     data.designs.push({
       id: "des_" + Date.now(),
       code: document.getElementById("desCode").value.trim().toUpperCase(),
       cat: document.getElementById("desCat").value,
       compat: document.getElementById("desCompat").value.trim(),
-      img: document.getElementById("desImg").value,
+      img: imgSrc,
       titleEn: document.getElementById("desTitleEn").value.trim(),
       titleSi: document.getElementById("desTitleSi").value.trim(),
       descEn: document.getElementById("desDescEn").value.trim(),
@@ -399,17 +400,41 @@ function bindDashboardForms() {
     });
     saveWorkshopData(data);
     e.target.reset();
+    document.getElementById("desImg").value = "assets/cnc-wood-door.jpg";
+    document.getElementById("desPreviewImg").src = "assets/cnc-wood-door.jpg";
+    document.getElementById("desUploadStatus").textContent = "Using preset / URL";
     logSecurityEvent("Added CNC design pattern");
+    renderDashboardLists();
+  });
+
+  document.getElementById("addHeroPhotoForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const imgSrc = sanitizeImgSrc(document.getElementById("heroPhotoUrl").value) || "assets/cnc-wood-router.jpg";
+    const label = document.getElementById("heroPhotoLabel").value.trim().toUpperCase();
+    const data = getWorkshopData();
+    data.heroSlides.push({
+      id: "hero_" + Date.now(),
+      img: imgSrc,
+      label,
+      visible: true,
+    });
+    saveWorkshopData(data);
+    e.target.reset();
+    document.getElementById("heroPhotoUrl").value = "assets/cnc-wood-router.jpg";
+    document.getElementById("heroPreviewImg").src = "assets/cnc-wood-router.jpg";
+    document.getElementById("heroUploadStatus").textContent = "Using preset / URL";
+    logSecurityEvent("Added Hero rotating photo");
     renderDashboardLists();
   });
 
   document.getElementById("addShopForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
+    const imgSrc = sanitizeImgSrc(document.getElementById("shopImg").value) || "assets/cnc-shop-items.jpg";
     const data = getWorkshopData();
     data.shop.push({
       id: "shop_" + Date.now(),
       cat: document.getElementById("shopCat").value,
-      img: document.getElementById("shopImg").value,
+      img: imgSrc,
       titleEn: document.getElementById("shopTitleEn").value.trim(),
       titleSi: document.getElementById("shopTitleSi").value.trim(),
       specEn: document.getElementById("shopSpecEn").value.trim(),
@@ -419,8 +444,52 @@ function bindDashboardForms() {
     });
     saveWorkshopData(data);
     e.target.reset();
+    document.getElementById("shopImg").value = "assets/cnc-shop-items.jpg";
+    document.getElementById("shopPreviewImg").src = "assets/cnc-shop-items.jpg";
+    document.getElementById("shopUploadStatus").textContent = "Using preset / URL";
     logSecurityEvent("Added shop product");
     renderDashboardLists();
+  });
+
+  bindPhotoPicker("desFileUpload", "desImg", "desPreviewImg", "desUploadStatus");
+  bindPhotoPicker("heroFileUpload", "heroPhotoUrl", "heroPreviewImg", "heroUploadStatus");
+  bindPhotoPicker("shopFileUpload", "shopImg", "shopPreviewImg", "shopUploadStatus");
+
+  document.getElementById("exportDataBtn")?.addEventListener("click", () => {
+    const json = JSON.stringify(getWorkshopData(), null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vh-engineering-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    logSecurityEvent("Exported workshop JSON backup");
+    renderAuditLog();
+  });
+
+  document.getElementById("importDataInput")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object") throw new Error("Invalid file");
+      saveWorkshopData({
+        settings: { ...DEFAULT_WORKSHOP_DATA.settings, ...(parsed.settings || {}) },
+        materials: Array.isArray(parsed.materials) ? parsed.materials : DEFAULT_WORKSHOP_DATA.materials,
+        designs: Array.isArray(parsed.designs) ? parsed.designs : DEFAULT_WORKSHOP_DATA.designs,
+        shop: Array.isArray(parsed.shop) ? parsed.shop : DEFAULT_WORKSHOP_DATA.shop,
+        heroSlides: Array.isArray(parsed.heroSlides) ? parsed.heroSlides : DEFAULT_WORKSHOP_DATA.heroSlides,
+      });
+      populateSettingsForm();
+      renderDashboardLists();
+      logSecurityEvent("Imported workshop JSON backup");
+    } catch {
+      alert("Invalid backup JSON file.");
+    } finally {
+      e.target.value = "";
+    }
   });
 
   document.getElementById("resetDataBtn")?.addEventListener("click", () => {
@@ -428,6 +497,68 @@ function bindDashboardForms() {
     logSecurityEvent("Factory reset workshop data");
     populateSettingsForm();
     renderDashboardLists();
+  });
+}
+
+function sanitizeImgSrc(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (s.startsWith("assets/") || s.startsWith("https://") || s.startsWith("http://") || s.startsWith("data:image/")) {
+    return s;
+  }
+  return "";
+}
+
+function compressImageFile(file, maxW = 1100, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Read failed"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.onload = () => {
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function bindPhotoPicker(fileInputId, urlInputId, previewImgId, statusId) {
+  const fileEl = document.getElementById(fileInputId);
+  const urlEl = document.getElementById(urlInputId);
+  const prevEl = document.getElementById(previewImgId);
+  const statusEl = document.getElementById(statusId);
+
+  urlEl?.addEventListener("input", () => {
+    const clean = sanitizeImgSrc(urlEl.value);
+    if (clean && prevEl) prevEl.src = clean;
+    if (statusEl) statusEl.textContent = clean.startsWith("data:image/") ? "Custom photo ready" : "Using preset / URL";
+  });
+
+  fileEl?.addEventListener("change", async () => {
+    const file = fileEl.files?.[0];
+    if (!file) return;
+    if (statusEl) statusEl.textContent = "Compressing photo...";
+    try {
+      const dataUrl = await compressImageFile(file);
+      if (urlEl) urlEl.value = dataUrl;
+      if (prevEl) prevEl.src = dataUrl;
+      if (statusEl) statusEl.textContent = `✓ Ready (${Math.round(dataUrl.length / 1024)} KB)`;
+    } catch {
+      if (statusEl) statusEl.textContent = "Could not load image";
+    } finally {
+      fileEl.value = "";
+    }
   });
 }
 
@@ -443,9 +574,23 @@ function populateSettingsForm() {
   document.getElementById("setHoursSi").value = s.hoursSi;
 }
 
-function createAdminRow(titleText, subText, isVisible, onToggle, onDelete) {
+function createAdminRow(titleText, subText, isVisible, onToggle, onDelete, thumbSrc = null, onChangePhoto = null) {
   const row = document.createElement("div");
   row.className = "admin-item";
+
+  const left = document.createElement("div");
+  left.style.display = "flex";
+  left.style.alignItems = "center";
+  left.style.gap = "0.7rem";
+  left.style.minWidth = "0";
+
+  if (thumbSrc) {
+    const thumb = document.createElement("img");
+    thumb.src = thumbSrc;
+    thumb.alt = titleText;
+    thumb.className = "admin-row-thumb";
+    left.appendChild(thumb);
+  }
 
   const info = document.createElement("div");
   info.className = "admin-item-info";
@@ -454,9 +599,19 @@ function createAdminRow(titleText, subText, isVisible, onToggle, onDelete) {
   const span = document.createElement("span");
   span.textContent = subText;
   info.append(strong, span);
+  left.appendChild(info);
 
   const actions = document.createElement("div");
   actions.className = "admin-item-actions";
+
+  if (onChangePhoto) {
+    const photoBtn = document.createElement("button");
+    photoBtn.type = "button";
+    photoBtn.className = "btn btn-secondary btn-sm";
+    photoBtn.textContent = "📷 Photo";
+    photoBtn.addEventListener("click", onChangePhoto);
+    actions.appendChild(photoBtn);
+  }
 
   const toggleBtn = document.createElement("button");
   toggleBtn.type = "button";
@@ -471,8 +626,25 @@ function createAdminRow(titleText, subText, isVisible, onToggle, onDelete) {
   delBtn.addEventListener("click", onDelete);
 
   actions.append(toggleBtn, delBtn);
-  row.append(info, actions);
+  row.append(left, actions);
   return row;
+}
+
+function triggerPhotoSwap(onNewSrc) {
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = "image/*";
+  picker.addEventListener("change", async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file);
+      onNewSrc(dataUrl);
+    } catch {
+      alert("Could not process image.");
+    }
+  });
+  picker.click();
 }
 
 function renderDashboardLists() {
@@ -526,10 +698,58 @@ function renderDashboardLists() {
           saveWorkshopData(d);
           logSecurityEvent(`Deleted design: ${des.code}`);
           renderDashboardLists();
+        },
+        des.img,
+        () => {
+          triggerPhotoSwap((newSrc) => {
+            const d = getWorkshopData();
+            d.designs[idx].img = newSrc;
+            saveWorkshopData(d);
+            logSecurityEvent(`Updated photo for design: ${des.code}`);
+            renderDashboardLists();
+          });
         }
       )
     );
   });
+
+  // Hero Rotating Photos
+  const heroList = document.getElementById("adminHeroList");
+  if (heroList) {
+    heroList.innerHTML = "";
+    data.heroSlides.forEach((slide, idx) => {
+      heroList.appendChild(
+        createAdminRow(
+          slide.label,
+          slide.visible !== false ? "Visible on Home" : "Hidden",
+          slide.visible !== false,
+          () => {
+            const d = getWorkshopData();
+            d.heroSlides[idx].visible = d.heroSlides[idx].visible === false;
+            saveWorkshopData(d);
+            renderDashboardLists();
+          },
+          () => {
+            const d = getWorkshopData();
+            d.heroSlides.splice(idx, 1);
+            saveWorkshopData(d);
+            logSecurityEvent(`Deleted Hero photo: ${slide.label}`);
+            renderDashboardLists();
+          },
+          slide.img,
+          () => {
+            triggerPhotoSwap((newSrc) => {
+              const d = getWorkshopData();
+              d.heroSlides[idx].img = newSrc;
+              saveWorkshopData(d);
+              logSecurityEvent(`Updated Hero photo: ${slide.label}`);
+              renderDashboardLists();
+            });
+          }
+        )
+      );
+    });
+  }
 
   // Shop Products
   const shopList = document.getElementById("adminShopList");
@@ -552,6 +772,16 @@ function renderDashboardLists() {
           saveWorkshopData(d);
           logSecurityEvent(`Deleted shop item: ${item.titleEn}`);
           renderDashboardLists();
+        },
+        item.img,
+        () => {
+          triggerPhotoSwap((newSrc) => {
+            const d = getWorkshopData();
+            d.shop[idx].img = newSrc;
+            saveWorkshopData(d);
+            logSecurityEvent(`Updated photo for shop item: ${item.titleEn}`);
+            renderDashboardLists();
+          });
         }
       )
     );

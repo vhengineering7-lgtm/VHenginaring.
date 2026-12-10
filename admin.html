@@ -218,14 +218,15 @@
                   <input type="text" id="desCompat" placeholder="Wood / MDF / Eco Board" maxlength="40" required />
                 </div>
                 <div class="field">
-                  <label for="desImg">Preview Image</label>
-                  <select id="desImg">
-                    <option value="assets/cnc-wood-door.jpg">Carved Teak Door Relief</option>
-                    <option value="assets/cnc-wood-router.jpg">CNC Wood Router Jali</option>
-                    <option value="assets/cnc-materials-sheet.jpg">Sheet Materials &amp; Panels</option>
-                    <option value="assets/cnc-acrylic-cladding.jpg">Acrylic &amp; Cladding</option>
-                  </select>
+                  <label for="desImg">Preset or Image URL</label>
+                  <input type="text" id="desImg" list="presetImgList" value="assets/cnc-wood-door.jpg" placeholder="assets/... or https://..." required />
                 </div>
+              </div>
+              <div class="photo-upload-row">
+                <label class="btn btn-secondary btn-sm" for="desFileUpload">📷 Upload Photo From Device</label>
+                <input type="file" id="desFileUpload" accept="image/*" hidden />
+                <img id="desPreviewImg" class="admin-upload-preview" src="assets/cnc-wood-door.jpg" alt="Design preview" />
+                <span class="mono" style="font-size:0.72rem; color:var(--text-secondary);" id="desUploadStatus">Using preset / URL</span>
               </div>
               <div class="form-2col">
                 <div class="field">
@@ -250,8 +251,31 @@
             <div id="adminDesignsList" class="admin-list"></div>
           </div>
 
+          <!-- Hero Rotating Photos Manager -->
+          <div class="admin-panel">
+            <h2>Home Full-Screen Rotating Photos</h2>
+            <form id="addHeroPhotoForm">
+              <div class="field">
+                <label for="heroPhotoLabel">Banner Caption Label</label>
+                <input type="text" id="heroPhotoLabel" placeholder="e.g. CUSTOM TEAK DOOR CARVING" maxlength="55" required />
+              </div>
+              <div class="field">
+                <label for="heroPhotoUrl">Preset or Image URL</label>
+                <input type="text" id="heroPhotoUrl" list="presetImgList" value="assets/cnc-wood-router.jpg" placeholder="assets/... or https://..." required />
+              </div>
+              <div class="photo-upload-row">
+                <label class="btn btn-secondary btn-sm" for="heroFileUpload">📷 Upload Photo From Device</label>
+                <input type="file" id="heroFileUpload" accept="image/*" hidden />
+                <img id="heroPreviewImg" class="admin-upload-preview" src="assets/cnc-wood-router.jpg" alt="Hero preview" />
+                <span class="mono" style="font-size:0.72rem; color:var(--text-secondary);" id="heroUploadStatus">Using preset / URL</span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Hero Photo</button>
+            </form>
+            <div id="adminHeroList" class="admin-list"></div>
+          </div>
+
           <!-- Shop Products Manager -->
-          <div class="admin-panel full">
+          <div class="admin-panel">
             <h2>Shop Products Manager</h2>
             <form id="addShopForm">
               <div class="form-2col">
@@ -264,15 +288,15 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label for="shopImg">Product Photo</label>
-                  <select id="shopImg">
-                    <option value="assets/cnc-shop-items.jpg">CNC Shop Display</option>
-                    <option value="assets/cnc-wood-door.jpg">Carved Teak Door Panel</option>
-                    <option value="assets/cnc-wood-router.jpg">CNC Wood / MDF Lattice</option>
-                    <option value="assets/cnc-materials-sheet.jpg">Eco Board &amp; Cladding Panel</option>
-                    <option value="assets/cnc-acrylic-cladding.jpg">Acrylic Signage</option>
-                  </select>
+                  <label for="shopImg">Preset or Image URL</label>
+                  <input type="text" id="shopImg" list="presetImgList" value="assets/cnc-shop-items.jpg" placeholder="assets/... or https://..." required />
                 </div>
+              </div>
+              <div class="photo-upload-row">
+                <label class="btn btn-secondary btn-sm" for="shopFileUpload">📷 Upload Photo From Device</label>
+                <input type="file" id="shopFileUpload" accept="image/*" hidden />
+                <img id="shopPreviewImg" class="admin-upload-preview" src="assets/cnc-shop-items.jpg" alt="Product preview" />
+                <span class="mono" style="font-size:0.72rem; color:var(--text-secondary);" id="shopUploadStatus">Using preset / URL</span>
               </div>
               <div class="form-2col">
                 <div class="field">
@@ -303,13 +327,26 @@
             <div id="adminShopList" class="admin-list"></div>
           </div>
 
-          <!-- Reset -->
+          <datalist id="presetImgList">
+            <option value="assets/cnc-wood-router.jpg"></option>
+            <option value="assets/cnc-wood-door.jpg"></option>
+            <option value="assets/cnc-materials-sheet.jpg"></option>
+            <option value="assets/cnc-acrylic-cladding.jpg"></option>
+            <option value="assets/cnc-shop-items.jpg"></option>
+          </datalist>
+
+          <!-- Backup & Reset -->
           <div class="admin-panel full" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
             <div>
-              <strong>Factory Reset Workshop Data</strong>
-              <p style="font-size:0.82rem; color:var(--text-secondary);">Restore default V.H ENGINEERING info, materials, designs, and shop products.</p>
+              <strong>Backup &amp; Factory Reset</strong>
+              <p style="font-size:0.82rem; color:var(--text-secondary);">Export or restore all custom photos, materials, designs, and shop products (.json), or reset defaults.</p>
             </div>
-            <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Reset Default Data</button>
+            <div class="admin-item-actions" style="flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" id="exportDataBtn">Export Backup (.json)</button>
+              <label class="btn btn-secondary btn-sm" for="importDataInput">Import Backup</label>
+              <input type="file" id="importDataInput" accept=".json,application/json" hidden />
+              <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Reset Default Data</button>
+            </div>
           </div>
         </div>
       </section>
