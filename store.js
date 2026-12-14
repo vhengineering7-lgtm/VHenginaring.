@@ -79,7 +79,7 @@ const DEFAULT_WORKSHOP_DATA = {
       titleSi: "තේක්ක මල් 3D දොර කැටයම",
       compat: "Wood / MDF",
       descEn: "Deep 3D relief floral & border carving designed for main entrance doors and luxury interior panels.",
-      descSi": "ප්‍රධාන දොරවල් සහ අලංකාර පුවරු සඳහා 3D මල් කැටයම් මෝස්තරය.",
+      descSi: "ප්‍රධාන දොරවල් සහ අලංකාර පුවරු සඳහා 3D මල් කැටයම් මෝස්තරය.",
       priceLkr: 18500,
       visible: true,
     },
