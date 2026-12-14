@@ -928,6 +928,30 @@ textarea {
   color: var(--text-secondary);
 }
 
+.design-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.design-price {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.design-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
 /* Shop Grid (3x2 Compact Side-by-Side) */
 .shop-grid {
   display: grid;

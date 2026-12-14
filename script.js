@@ -475,18 +475,56 @@ function renderDesigns(data) {
       p.textContent = lang === "si" ? d.descSi : d.descEn;
       top.append(compat, h3, p);
 
+      const priceVal = Number(d.priceLkr || 0);
+      const footerRow = document.createElement("div");
+      footerRow.className = "design-footer-row";
+
+      const priceSpan = document.createElement("span");
+      priceSpan.className = "design-price";
+      priceSpan.textContent = priceVal > 0 ? `LKR ${priceVal.toLocaleString()}` : "Custom Quote";
+
+      const actionWrap = document.createElement("div");
+      actionWrap.className = "design-actions";
+
+      if (priceVal > 0) {
+        const cartBtn = document.createElement("button");
+        cartBtn.type = "button";
+        const inCart = cart.some((c) => c.id === d.id);
+        cartBtn.className = inCart ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
+        cartBtn.textContent = inCart ? dict.addedOrder : dict.addToOrder;
+        cartBtn.addEventListener("click", () => {
+          const existing = cart.find((c) => c.id === d.id);
+          if (existing) existing.qty += 1;
+          else {
+            cart.push({
+              id: d.id,
+              titleEn: `${d.code} — ${d.titleEn}`,
+              titleSi: `${d.code} — ${d.titleSi}`,
+              priceLkr: priceVal,
+              qty: 1,
+            });
+          }
+          updateCartUI();
+          renderDesigns(data);
+        });
+        actionWrap.appendChild(cartBtn);
+      }
+
       const waBtn = document.createElement("a");
-      waBtn.className = "btn btn-secondary btn-sm";
+      waBtn.className = "btn btn-ghost btn-sm";
       waBtn.target = "_blank";
       waBtn.rel = "noopener";
+      const priceNote = priceVal > 0 ? ` (LKR ${priceVal.toLocaleString()})` : "";
       const msg =
         lang === "si"
-          ? `ආයුබෝවන්, මට ${d.code} (${d.titleEn}) මෝස්තරය ගැන ඇණවුම් කිරීමට අවශ්‍යයි.`
-          : `Hello V.H ENGINEERING, I want to order CNC Design ${d.code} (${d.titleEn}).`;
+          ? `ආයුබෝවන්, මට ${d.code} (${d.titleEn})${priceNote} මෝස්තරය ඇණවුම් කිරීමට අවශ්‍යයි.`
+          : `Hello V.H ENGINEERING, I want to order CNC Design ${d.code} (${d.titleEn})${priceNote}.`;
       waBtn.href = `https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`;
       waBtn.textContent = dict.orderDesignBtn;
 
-      body.append(top, waBtn);
+      actionWrap.appendChild(waBtn);
+      footerRow.append(priceSpan, actionWrap);
+      body.append(top, footerRow);
       card.append(thumb, body);
       grid.appendChild(card);
     });

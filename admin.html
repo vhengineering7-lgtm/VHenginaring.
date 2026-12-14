@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -95,22 +95,26 @@
                 <div class="field">
                   <label for="quickPhotoTarget">Where to Show Photo</label>
                   <select id="quickPhotoTarget">
-                    <option value="hero">Home Rotating Full-Screen Banner</option>
-                    <option value="design">Designs Library</option>
+                    <option value="design">Designs Library (Image + Description + Price)</option>
                     <option value="shop">Shop Storefront (For Sale)</option>
+                    <option value="hero">Home Rotating Full-Screen Banner</option>
                   </select>
                 </div>
-                <div class="field" id="quickPriceField" style="display:none;">
-                  <label for="quickPhotoPrice">Shop Price (LKR)</label>
-                  <input type="number" id="quickPhotoPrice" min="100" step="50" value="15000" />
+                <div class="field" id="quickPriceField">
+                  <label for="quickPhotoPrice">Price (LKR)</label>
+                  <input type="number" id="quickPhotoPrice" min="0" step="50" value="15000" />
                 </div>
               </div>
               <div class="field">
-                <label for="quickPhotoTitle">Photo Title / Caption</label>
+                <label for="quickPhotoTitle">Design / Product Title</label>
                 <input type="text" id="quickPhotoTitle" placeholder="e.g. Custom Teak Door Carving" maxlength="70" required />
               </div>
+              <div class="field" id="quickDescField">
+                <label for="quickPhotoDesc">Description / Specs</label>
+                <input type="text" id="quickPhotoDesc" placeholder="e.g. 3D carved teak door pattern • Wood / MDF" maxlength="140" />
+              </div>
               <input type="hidden" id="quickPhotoData" value="assets/cnc-wood-router.jpg" />
-              <button type="submit" class="btn btn-primary btn-sm">+ Add Photo Now</button>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add to Website Now</button>
               <div id="quickPhotoMsg" class="alert-msg"></div>
             </form>
           </div>
@@ -291,6 +295,10 @@
                 </div>
               </div>
               <div class="field">
+                <label for="desPrice">Price (LKR)</label>
+                <input type="number" id="desPrice" min="0" step="50" value="15000" required />
+              </div>
+              <div class="field">
                 <label for="desDescEn">Description (EN)</label>
                 <input type="text" id="desDescEn" maxlength="140" required />
               </div>
@@ -298,7 +306,10 @@
                 <label for="desDescSi">Description (සිංහල)</label>
                 <input type="text" id="desDescSi" maxlength="140" required />
               </div>
-              <button type="submit" class="btn btn-primary btn-sm">+ Add Design</button>
+              <div class="admin-item-actions">
+                <button type="submit" class="btn btn-primary btn-sm" id="desSubmitBtn">+ Add Design</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="desCancelEditBtn" style="display:none;">Cancel Edit</button>
+              </div>
             </form>
             <div id="adminDesignsList" class="admin-list"></div>
           </div>
@@ -405,7 +416,7 @@
     </div>
   </main>
 
-  <script src="store.js?v=5"></script>
-  <script src="admin.js?v=5"></script>
+  <script src="store.js?v=6"></script>
+  <script src="admin.js?v=6"></script>
 </body>
 </html>

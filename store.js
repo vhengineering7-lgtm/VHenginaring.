@@ -79,7 +79,8 @@ const DEFAULT_WORKSHOP_DATA = {
       titleSi: "තේක්ක මල් 3D දොර කැටයම",
       compat: "Wood / MDF",
       descEn: "Deep 3D relief floral & border carving designed for main entrance doors and luxury interior panels.",
-      descSi: "ප්‍රධාන දොරවල් සහ අලංකාර පුවරු සඳහා 3D මල් කැටයම් මෝස්තරය.",
+      descSi": "ප්‍රධාන දොරවල් සහ අලංකාර පුවරු සඳහා 3D මල් කැටයම් මෝස්තරය.",
+      priceLkr: 18500,
       visible: true,
     },
     {
@@ -92,6 +93,7 @@ const DEFAULT_WORKSHOP_DATA = {
       compat: "Eco Board / MDF / Wood",
       descEn: "Precision interlocking lattice grille ideal for stairways, living room dividers, and ceiling drops.",
       descSi: "පඩිපෙළ, සාලය වෙන්කිරීම සහ සිවිලිම් සඳහා ජාලි මෝස්තරය.",
+      priceLkr: 9500,
       visible: true,
     },
     {
@@ -104,6 +106,7 @@ const DEFAULT_WORKSHOP_DATA = {
       compat: "MDF / Wood / Eco Board",
       descEn: "Seamless repeating 3D textured wave groove pattern for TV feature walls and reception desks.",
       descSi: "TV බිත්ති සහ Reception සඳහා 3D රැළි මෝස්තර බිත්ති පැනලය.",
+      priceLkr: 12000,
       visible: true,
     },
     {
@@ -116,6 +119,7 @@ const DEFAULT_WORKSHOP_DATA = {
       compat: "Acrylic / Cladding",
       descEn: "Custom beveled 3D shop lettering paired with V-grooved aluminum composite backing boards.",
       descSi: "වෙළඳ නාම පුවරු සඳහා 3D Acrylic අකුරු සහ ACP Cladding පසුබිම්.",
+      priceLkr: 22000,
       visible: true,
     },
   ],

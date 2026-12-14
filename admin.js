@@ -388,12 +388,51 @@ function bindDashboardForms() {
     renderDashboardLists();
   });
 
+  let editingDesignIndex = -1;
+  const resetDesignForm = () => {
+    editingDesignIndex = -1;
+    document.getElementById("addDesignForm")?.reset();
+    document.getElementById("desImg").value = "assets/cnc-wood-door.jpg";
+    document.getElementById("desPreviewImg").src = "assets/cnc-wood-door.jpg";
+    document.getElementById("desUploadStatus").textContent = "Using preset / URL";
+    document.getElementById("desPrice").value = "15000";
+    const subBtn = document.getElementById("desSubmitBtn");
+    const canBtn = document.getElementById("desCancelEditBtn");
+    if (subBtn) subBtn.textContent = "+ Add Design";
+    if (canBtn) canBtn.style.display = "none";
+  };
+
+  document.getElementById("desCancelEditBtn")?.addEventListener("click", resetDesignForm);
+
+  window.addEventListener("vh-edit-design", (e) => {
+    const idx = Number(e.detail);
+    const des = getWorkshopData().designs[idx];
+    if (!des) return;
+    editingDesignIndex = idx;
+    document.getElementById("desCode").value = des.code || "";
+    document.getElementById("desCat").value = des.cat || "door";
+    document.getElementById("desCompat").value = des.compat || "";
+    document.getElementById("desImg").value = des.img || "assets/cnc-wood-door.jpg";
+    document.getElementById("desPreviewImg").src = des.img || "assets/cnc-wood-door.jpg";
+    document.getElementById("desUploadStatus").textContent = des.img?.startsWith("data:image/") ? "Custom photo loaded" : "Using preset / URL";
+    document.getElementById("desTitleEn").value = des.titleEn || "";
+    document.getElementById("desTitleSi").value = des.titleSi || "";
+    document.getElementById("desPrice").value = String(des.priceLkr ?? 0);
+    document.getElementById("desDescEn").value = des.descEn || "";
+    document.getElementById("desDescSi").value = des.descSi || "";
+    const subBtn = document.getElementById("desSubmitBtn");
+    const canBtn = document.getElementById("desCancelEditBtn");
+    if (subBtn) subBtn.textContent = "✓ Save Design Changes";
+    if (canBtn) canBtn.style.display = "inline-flex";
+    document.getElementById("addDesignForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   document.getElementById("addDesignForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const imgSrc = sanitizeImgSrc(document.getElementById("desImg").value) || "assets/cnc-wood-door.jpg";
     const data = getWorkshopData();
-    data.designs.push({
-      id: "des_" + Date.now(),
+    const entry = {
+      id: editingDesignIndex >= 0 ? data.designs[editingDesignIndex].id : "des_" + Date.now(),
       code: document.getElementById("desCode").value.trim().toUpperCase(),
       cat: document.getElementById("desCat").value,
       compat: document.getElementById("desCompat").value.trim(),
@@ -402,14 +441,19 @@ function bindDashboardForms() {
       titleSi: document.getElementById("desTitleSi").value.trim(),
       descEn: document.getElementById("desDescEn").value.trim(),
       descSi: document.getElementById("desDescSi").value.trim(),
-      visible: true,
-    });
+      priceLkr: Math.max(0, Number(document.getElementById("desPrice").value || 0)),
+      visible: editingDesignIndex >= 0 ? data.designs[editingDesignIndex].visible !== false : true,
+    };
+
+    if (editingDesignIndex >= 0 && data.designs[editingDesignIndex]) {
+      data.designs[editingDesignIndex] = entry;
+      logSecurityEvent(`Updated CNC design: ${entry.code}`);
+    } else {
+      data.designs.push(entry);
+      logSecurityEvent(`Added CNC design: ${entry.code}`);
+    }
     saveWorkshopData(data);
-    e.target.reset();
-    document.getElementById("desImg").value = "assets/cnc-wood-door.jpg";
-    document.getElementById("desPreviewImg").src = "assets/cnc-wood-door.jpg";
-    document.getElementById("desUploadStatus").textContent = "Using preset / URL";
-    logSecurityEvent("Added CNC design pattern");
+    resetDesignForm();
     renderDashboardLists();
   });
 
@@ -464,16 +508,23 @@ function bindDashboardForms() {
 
   const quickTargetEl = document.getElementById("quickPhotoTarget");
   const quickPriceField = document.getElementById("quickPriceField");
-  quickTargetEl?.addEventListener("change", () => {
-    if (quickPriceField) quickPriceField.style.display = quickTargetEl.value === "shop" ? "flex" : "none";
-  });
+  const quickDescField = document.getElementById("quickDescField");
+  const syncQuickFields = () => {
+    const val = quickTargetEl?.value || "design";
+    const isHero = val === "hero";
+    if (quickPriceField) quickPriceField.style.display = isHero ? "none" : "flex";
+    if (quickDescField) quickDescField.style.display = isHero ? "none" : "flex";
+  };
+  syncQuickFields();
+  quickTargetEl?.addEventListener("change", syncQuickFields);
 
   document.getElementById("quickPhotoForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const target = quickTargetEl?.value || "hero";
+    const target = quickTargetEl?.value || "design";
     const title = document.getElementById("quickPhotoTitle").value.trim();
+    const desc = (document.getElementById("quickPhotoDesc")?.value || "").trim();
     const imgSrc = sanitizeImgSrc(document.getElementById("quickPhotoData").value) || "assets/cnc-wood-router.jpg";
-    const price = Number(document.getElementById("quickPhotoPrice")?.value || 15000);
+    const price = Math.max(0, Number(document.getElementById("quickPhotoPrice")?.value || 0));
     const data = getWorkshopData();
 
     if (target === "hero") {
@@ -488,8 +539,9 @@ function bindDashboardForms() {
         img: imgSrc,
         titleEn: title,
         titleSi: title,
-        descEn: "Custom CNC design pattern by V.H ENGINEERING.",
-        descSi: "V.H ENGINEERING වෙතින් CNC මෝස්තරය.",
+        descEn: desc || "Custom CNC design pattern by V.H ENGINEERING.",
+        descSi: desc || "V.H ENGINEERING වෙතින් CNC මෝස්තරය.",
+        priceLkr: price,
         visible: true,
       });
     } else {
@@ -499,8 +551,8 @@ function bindDashboardForms() {
         img: imgSrc,
         titleEn: title,
         titleSi: title,
-        specEn: "Custom CNC Work • Ready to Order",
-        specSi: "CNC නිෂ්පාදනය • ඇණවුම් කළ හැක",
+        specEn: desc || "Custom CNC Work • Ready to Order",
+        specSi: desc || "CNC නිෂ්පාදනය • ඇණවුම් කළ හැක",
         priceLkr: price,
         visible: true,
       });
@@ -511,7 +563,8 @@ function bindDashboardForms() {
     document.getElementById("quickPhotoData").value = "assets/cnc-wood-router.jpg";
     document.getElementById("quickPhotoPreview").src = "assets/cnc-wood-router.jpg";
     document.getElementById("quickPhotoStatus").textContent = "Select any JPG / PNG photo";
-    if (quickPriceField) quickPriceField.style.display = "none";
+    document.getElementById("quickPhotoPrice").value = "15000";
+    syncQuickFields();
     const msg = document.getElementById("quickPhotoMsg");
     if (msg) {
       msg.className = "alert-msg ok";
@@ -730,7 +783,7 @@ function populateSettingsForm() {
   document.getElementById("setHoursSi").value = s.hoursSi;
 }
 
-function createAdminRow(titleText, subText, isVisible, onToggle, onDelete, thumbSrc = null, onChangePhoto = null) {
+function createAdminRow(titleText, subText, isVisible, onToggle, onDelete, thumbSrc = null, onChangePhoto = null, onEdit = null) {
   const row = document.createElement("div");
   row.className = "admin-item";
 
@@ -759,6 +812,15 @@ function createAdminRow(titleText, subText, isVisible, onToggle, onDelete, thumb
 
   const actions = document.createElement("div");
   actions.className = "admin-item-actions";
+
+  if (onEdit) {
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn btn-ghost btn-sm";
+    editBtn.textContent = "✏️ Edit";
+    editBtn.addEventListener("click", onEdit);
+    actions.appendChild(editBtn);
+  }
 
   if (onChangePhoto) {
     const photoBtn = document.createElement("button");
@@ -837,10 +899,11 @@ function renderDashboardLists() {
   const desList = document.getElementById("adminDesignsList");
   desList.innerHTML = "";
   data.designs.forEach((des, idx) => {
+    const priceTxt = Number(des.priceLkr || 0) > 0 ? `LKR ${Number(des.priceLkr).toLocaleString()}` : "Custom Quote";
     desList.appendChild(
       createAdminRow(
         `${des.code} — ${lang === "si" ? des.titleSi : des.titleEn}`,
-        `${des.compat} • ${des.visible !== false ? "Visible" : "Hidden"}`,
+        `${priceTxt} • ${des.compat} • ${des.visible !== false ? "Visible" : "Hidden"}`,
         des.visible !== false,
         () => {
           const d = getWorkshopData();
@@ -864,6 +927,9 @@ function renderDashboardLists() {
             logSecurityEvent(`Updated photo for design: ${des.code}`);
             renderDashboardLists();
           });
+        },
+        () => {
+          window.dispatchEvent(new CustomEvent("vh-edit-design", { detail: idx }));
         }
       )
     );
